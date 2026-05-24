@@ -217,8 +217,6 @@ export default async function PropertyDetailPage({ params }: Props) {
           {/* Unified location + nearby services map */}
           {p.latitude && p.longitude && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900">Location &amp; Nearby</h2>
-              <p className="mb-3 text-sm text-gray-500">Schools, hospitals, shops and more within 5 km</p>
               <UnifiedMap lat={p.latitude} lng={p.longitude} />
             </section>
           )}
