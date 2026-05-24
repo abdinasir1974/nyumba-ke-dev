@@ -16,6 +16,7 @@ import dynamic from 'next/dynamic'
 import type { Property } from '@/lib/types'
 
 const MapView = dynamic(() => import('@/components/map/MapView').then(m => m.MapView), { ssr: false })
+const ServicesMap = dynamic(() => import('@/components/ServicesMap'), { ssr: false })
 
 interface Props {
   params: Promise<{ id: string }>
@@ -220,6 +221,15 @@ export default async function PropertyDetailPage({ params }: Props) {
                   initialView={{ latitude: p.latitude, longitude: p.longitude, zoom: 15 }}
                 />
               </div>
+            </section>
+          )}
+
+          {/* Nearby services map */}
+          {p.latitude && p.longitude && (
+            <section>
+              <h2 className="text-lg font-semibold text-gray-900">Nearby Services</h2>
+              <p className="mb-3 text-sm text-gray-500">Schools, hospitals, shops and more within 2 km</p>
+              <ServicesMap lat={p.latitude} lng={p.longitude} />
             </section>
           )}
 
