@@ -32,12 +32,12 @@ export function Header({ user }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur-md" style={{ borderColor: '#EDE8DF' }}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white font-bold text-lg">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl text-white font-bold text-lg" style={{ background: '#2D6A4F' }}>
             N
           </div>
           <span className="text-xl font-display font-bold text-gray-900">
@@ -54,8 +54,8 @@ export function Header({ user }: HeaderProps) {
               className={cn(
                 'rounded-lg px-4 py-2 text-sm font-medium transition-colors',
                 pathname.startsWith(link.href)
-                  ? 'bg-brand-50 text-brand-700'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'text-[#2D6A4F] bg-[#E8F3EC]'
+                  : 'text-[#78716C] hover:bg-[#F5F0E8] hover:text-[#1C1917]'
               )}
             >
               {link.label}

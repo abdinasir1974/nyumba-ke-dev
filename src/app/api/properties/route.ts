@@ -100,6 +100,9 @@ export async function GET(request: NextRequest) {
   const featured = sp.get('featured')
   if (featured === 'true') query = query.eq('is_featured', true)
 
+  const verifiedTitleDeed = sp.get('ardhisasa_verified')
+  if (verifiedTitleDeed === 'true') query = query.eq('ardhisasa_verified', true)
+
   const textSearch = sp.get('q')
   if (textSearch) query = query.textSearch('search_vector', textSearch, { type: 'websearch' })
 
@@ -140,6 +143,14 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
+
+  // Only require title deed for sale listings
+  if (body.listing_type === 'sale' && !body.title_deed_type) {
+    return NextResponse.json(
+      { error: 'Title deed type is required for sale listings' },
+      { status: 400 }
+    )
+  }
 
   const { data, error } = await supabase
     .from('properties')

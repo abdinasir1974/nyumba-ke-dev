@@ -180,10 +180,13 @@ export default function NewListingPage() {
             </div>
           </div>
 
-          <div>
-            <label className={labelCls}>Title Deed Type</label>
-            <input type="text" value={form.title_deed_type} onChange={e => set('title_deed_type', e.target.value)} placeholder="e.g. IR, CR, LR, GR" className={inputCls} />
-          </div>
+          {form.listing_type === 'sale' && (
+            <div>
+              <label className={labelCls}>Title Deed Type</label>
+              <input type="text" value={form.title_deed_type} onChange={e => set('title_deed_type', e.target.value)} placeholder="e.g. IR, CR, LR, GR" className={inputCls} />
+              <p className="mt-1 text-xs text-gray-400">Required for sale listings. Title deeds will be verified via Ardhisasa.</p>
+            </div>
+          )}
         </div>
       )}
 

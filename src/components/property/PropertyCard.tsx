@@ -56,8 +56,13 @@ export function PropertyCard({ property, saved = false, onSave, lang = 'en' }: P
         {/* Badges overlay */}
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {listing && <Badge variant={listing.variant}>{lang === 'sw' ? listing.labelSw : listing.label}</Badge>}
-          {property.is_featured        && <Badge variant="featured">★ Featured</Badge>}
-          {property.ardhisasa_verified  && <Badge variant="verified">✓ Verified</Badge>}
+          {property.is_featured && <Badge variant="featured">★ Featured</Badge>}
+          {property.listing_type === 'sale' && property.ardhisasa_verified && (
+            <Badge variant="verified">✓ Title Verified</Badge>
+          )}
+          {property.listing_type !== 'sale' && property.agents?.[0]?.verified && (
+            <Badge variant="verified">✓ Agent Verified</Badge>
+          )}
         </div>
 
         {/* Save button */}

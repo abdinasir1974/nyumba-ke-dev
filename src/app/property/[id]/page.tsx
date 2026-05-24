@@ -141,8 +141,13 @@ export default async function PropertyDetailPage({ params }: Props) {
                 {p.listing_type === 'sale' ? 'For Sale' : p.listing_type === 'rent' ? 'To Let' : 'Short Let'}
               </Badge>
               <Badge variant="default" className="capitalize">{typeLabel}</Badge>
-              {p.is_featured        && <Badge variant="featured">★ Featured</Badge>}
-              {p.ardhisasa_verified && <Badge variant="verified">✓ Ardhisasa Verified</Badge>}
+              {p.is_featured && <Badge variant="featured">★ Featured</Badge>}
+              {p.listing_type === 'sale' && p.ardhisasa_verified && (
+                <Badge variant="verified">✓ Ardhisasa Verified</Badge>
+              )}
+              {p.listing_type !== 'sale' && agent?.verified && (
+                <Badge variant="verified">✓ Agent Verified</Badge>
+              )}
             </div>
 
             <h1 className="mt-3 text-2xl font-display font-bold text-gray-900 sm:text-3xl">{p.title}</h1>
@@ -218,8 +223,8 @@ export default async function PropertyDetailPage({ params }: Props) {
             </section>
           )}
 
-          {/* Land details */}
-          {(p.title_deed_type || p.plot_size_acres) && (
+          {/* Land details — sale properties only */}
+          {p.listing_type === 'sale' && (p.title_deed_type || p.plot_size_acres) && (
             <section className="rounded-2xl border border-gray-200 p-5">
               <h2 className="mb-3 text-base font-semibold text-gray-900">Land Details</h2>
               <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -227,6 +232,12 @@ export default async function PropertyDetailPage({ params }: Props) {
                   <>
                     <dt className="text-gray-500">Title Deed</dt>
                     <dd className="font-medium text-gray-800">{p.title_deed_type}</dd>
+                  </>
+                )}
+                {p.ardhisasa_verified && (
+                  <>
+                    <dt className="text-gray-500">Ardhisasa</dt>
+                    <dd className="font-medium text-forest-700">✓ Verified on Ardhisasa</dd>
                   </>
                 )}
                 {p.plot_size_acres && (
@@ -242,6 +253,19 @@ export default async function PropertyDetailPage({ params }: Props) {
                   </>
                 )}
               </dl>
+            </section>
+          )}
+
+          {/* Agent EARB verification — rental properties only */}
+          {p.listing_type !== 'sale' && agent?.verified && (
+            <section className="rounded-2xl border border-forest-200 bg-forest-50 p-5">
+              <div className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-forest-600" />
+                <h2 className="text-base font-semibold text-forest-800">Agent Verified</h2>
+              </div>
+              <p className="mt-2 text-sm text-forest-700">
+                This rental is listed by a verified agent. Agent credentials have been confirmed by Nyumba.ke.
+              </p>
             </section>
           )}
         </div>

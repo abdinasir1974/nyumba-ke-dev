@@ -190,6 +190,7 @@ export interface PropertyFilters {
   furnishing?: FurnishingType
   amenities?: string[]
   featured?: boolean      // maps to is_featured in DB
+  ardhisasa_verified?: boolean  // sale listings only — Ardhisasa title deed verified
   sort?: 'price_asc' | 'price_desc' | 'newest' | 'oldest' | 'most_viewed'
   page?: number
   limit?: number

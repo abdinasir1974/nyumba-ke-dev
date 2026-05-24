@@ -46,8 +46,9 @@ function BuyPageInner() {
     if (f.min_price)     params.set('min_price',     String(f.min_price))
     if (f.max_price)     params.set('max_price',     String(f.max_price))
     if (f.furnishing)    params.set('furnishing',    f.furnishing)
-    if (f.featured)      params.set('featured',      'true')
-    if (f.sort)          params.set('sort',          f.sort)
+    if (f.featured)              params.set('featured',           'true')
+    if (f.ardhisasa_verified)   params.set('ardhisasa_verified', 'true')
+    if (f.sort)                 params.set('sort',               f.sort)
     f.property_type?.forEach(t => params.append('property_type', t))
 
     try {
