@@ -123,7 +123,7 @@ export default function ServicesMap({ lat, lng }: Props) {
                 if (seen.has(f.id)) continue
                 const [fLng, fLat] = f.center as [number, number]
                 const d = distKm(lat, lng, fLat, fLng)
-                if (d > 2) continue
+                if (d > 5) continue
                 seen.add(f.id)
                 all.push({
                   id: f.id,
@@ -305,7 +305,7 @@ export default function ServicesMap({ lat, lng }: Props) {
           <div className="border-b border-gray-100 px-3 py-2.5">
             <p className="text-xs font-semibold text-gray-700">Nearby Services</p>
             <p className="text-[11px] text-gray-400">
-              {loading ? 'Searching…' : `${visible.length} within 2 km`}
+              {loading ? 'Searching…' : `${visible.length} within 5 km`}
             </p>
           </div>
 
