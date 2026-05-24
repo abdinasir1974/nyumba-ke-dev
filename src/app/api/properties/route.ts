@@ -1,9 +1,64 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import type { PropertyFilters } from '@/lib/types'
+
+const PROPERTY_SELECT = `
+  id,
+  title,
+  listing_type,
+  property_type,
+  status,
+  price_kes,
+  rent_per_month_kes,
+  rent_advance_months,
+  deposit_amount_kes,
+  county,
+  sub_county,
+  estate_name,
+  address,
+  nearest_landmark,
+  bedrooms,
+  bathrooms,
+  car_spaces,
+  house_size_sqm,
+  plot_size_acres,
+  title_deed_type,
+  ardhisasa_verified,
+  water_source,
+  power_backup,
+  security_features,
+  has_servant_quarters,
+  has_dsq,
+  is_furnished,
+  is_featured,
+  latitude,
+  longitude,
+  whatsapp_contact,
+  created_at,
+  property_images (
+    id,
+    url,
+    thumbnail_url,
+    is_primary,
+    sort_order
+  ),
+  agents (
+    id,
+    agency_name,
+    mpesa_phone,
+    whatsapp_number,
+    verified,
+    rating,
+    users!agents_user_id_fkey (
+      full_name,
+      phone,
+      avatar_url
+    )
+  )
+`
 
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams
+
   const supabase = await createClient()
 
   const page  = Math.max(1, parseInt(sp.get('page')  ?? '1'))
@@ -13,42 +68,37 @@ export async function GET(request: NextRequest) {
 
   let query = supabase
     .from('properties')
-    .select(`
-      *,
-      county:counties(id, name, code),
-      agent:agents(id, agency_name, verified_agent, rating, whatsapp_number,
-        profile:profiles(full_name, avatar_url, phone_number)
-      )
-    `, { count: 'exact' })
+    .select(PROPERTY_SELECT, { count: 'exact' })
     .eq('status', 'active')
 
-  // Apply filters
+  // Filters
   const listingType = sp.get('listing_type')
   if (listingType) query = query.eq('listing_type', listingType)
 
   const propertyTypes = sp.getAll('property_type')
   if (propertyTypes.length) query = query.in('property_type', propertyTypes)
 
-  const countyId = sp.get('county_id')
-  if (countyId) query = query.eq('county_id', parseInt(countyId))
+  const county = sp.get('county')
+  if (county) query = query.ilike('county', `%${county}%`)
 
   const neighborhood = sp.get('neighborhood')
-  if (neighborhood) query = query.ilike('neighborhood', `%${neighborhood}%`)
+  if (neighborhood) query = query.ilike('estate_name', `%${neighborhood}%`)
 
+  const priceCol = listingType === 'sale' ? 'price_kes' : 'rent_per_month_kes'
   const minPrice = sp.get('min_price')
-  if (minPrice) query = query.gte('price', parseInt(minPrice))
+  if (minPrice) query = query.gte(priceCol, parseInt(minPrice))
 
   const maxPrice = sp.get('max_price')
-  if (maxPrice) query = query.lte('price', parseInt(maxPrice))
+  if (maxPrice) query = query.lte(priceCol, parseInt(maxPrice))
 
   const minBeds = sp.get('min_bedrooms')
   if (minBeds) query = query.gte('bedrooms', parseInt(minBeds))
 
-  const furnishing = sp.get('furnishing')
-  if (furnishing) query = query.eq('furnishing', furnishing)
+  const furnished = sp.get('furnishing')
+  if (furnished === 'furnished') query = query.eq('is_furnished', true)
 
   const featured = sp.get('featured')
-  if (featured === 'true') query = query.eq('featured', true)
+  if (featured === 'true') query = query.eq('is_featured', true)
 
   const textSearch = sp.get('q')
   if (textSearch) query = query.textSearch('search_vector', textSearch, { type: 'websearch' })
@@ -56,10 +106,9 @@ export async function GET(request: NextRequest) {
   // Sort
   const sort = sp.get('sort') ?? 'newest'
   switch (sort) {
-    case 'price_asc':   query = query.order('price', { ascending: true });  break
-    case 'price_desc':  query = query.order('price', { ascending: false }); break
-    case 'most_viewed': query = query.order('view_count', { ascending: false }); break
-    default:            query = query.order('featured', { ascending: false }).order('created_at', { ascending: false })
+    case 'price_asc':  query = query.order(priceCol, { ascending: true });  break
+    case 'price_desc': query = query.order(priceCol, { ascending: false }); break
+    default:           query = query.order('is_featured', { ascending: false }).order('created_at', { ascending: false })
   }
 
   query = query.range(from, to)
@@ -94,7 +143,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await supabase
     .from('properties')
-    .insert({ ...body, owner_id: user.id, status: 'active' })
+    .insert({ ...body, status: 'active' })
     .select()
     .single()
 
