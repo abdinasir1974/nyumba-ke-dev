@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MAPBOX_TOKEN, MAP_STYLE } from '@/lib/mapbox/config'
@@ -52,9 +52,6 @@ interface Props {
 export default function UnifiedMap({ lat, lng }: Props) {
   const [services, setServices] = useState<ServicePlace[]>([])
   const [loading, setLoading] = useState(true)
-  const [activeGroups, setActiveGroups] = useState<Set<string>>(
-    () => new Set(GROUPS.map(g => g.id))
-  )
   const [selected, setSelected] = useState<ServicePlace | null>(null)
 
   useEffect(() => {
@@ -110,15 +107,7 @@ export default function UnifiedMap({ lat, lng }: Props) {
     return () => { cancelled = true }
   }, [lat, lng])
 
-  const toggleGroup = useCallback((id: string) => {
-    setActiveGroups(prev => {
-      const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
-      return next
-    })
-  }, [])
-
-  const visible = services.filter(s => activeGroups.has(s.groupId))
+  const visible = services
 
   function fmtDist(d: number) {
     return d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`
@@ -135,36 +124,6 @@ export default function UnifiedMap({ lat, lng }: Props) {
       `}</style>
 
       <div className="overflow-hidden rounded-2xl border border-gray-200">
-
-        {/* Layer toggles — above the map, not overlaid */}
-        <div className="flex flex-wrap gap-2 border-b border-gray-100 bg-gray-50 p-3">
-          {GROUPS.map(g => {
-            const active = activeGroups.has(g.id)
-            const count = services.filter(s => s.groupId === g.id).length
-            return (
-              <button
-                key={g.id}
-                onClick={() => toggleGroup(g.id)}
-                style={active ? { backgroundColor: g.color, borderColor: g.color } : {}}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                  active
-                    ? 'text-white'
-                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                }`}
-              >
-                <span>{g.emoji}</span>
-                {g.label}
-                {count > 0 && (
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    active ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-500'
-                  }`}>
-                    {count}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
 
         {/* Map + sidebar in one row, single map instance */}
         <div className="flex" style={{ height: 520 }}>
