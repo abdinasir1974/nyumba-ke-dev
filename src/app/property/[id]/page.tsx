@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  MapPin, BedDouble, Bath, Maximize2, Shield, Phone, MessageSquare,
+  MapPin, BedDouble, Bath, Maximize2, Shield, Phone,
   Share2, Heart, Car, ChevronLeft, CheckCircle2, Droplets, Zap
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -14,6 +14,7 @@ import { PROPERTY_TYPE_LABELS } from '@/lib/constants/kenya'
 import { timeAgo } from '@/lib/utils'
 import dynamic from 'next/dynamic'
 import type { Property } from '@/lib/types'
+import EnquiryForm from '@/components/property/EnquiryForm'
 
 const UnifiedMap = dynamic(() => import('@/components/UnifiedMap'), { ssr: false })
 
@@ -314,9 +315,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                     <Phone className="h-4 w-4" /> WhatsApp
                   </Button>
                 </a>
-                <Button variant="outline" className="w-full">
-                  <MessageSquare className="h-4 w-4" /> Send Inquiry
-                </Button>
+                <EnquiryForm propertyId={p.id} agentId={agent?.id ?? null} />
               </div>
             </div>
           )}
