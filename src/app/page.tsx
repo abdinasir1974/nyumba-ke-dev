@@ -32,7 +32,7 @@ export default async function HomePage() {
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section
-        className="relative overflow-hidden py-24 sm:py-32 text-white"
+        className="relative overflow-hidden pt-6 pb-24 sm:pb-32 text-white"
         style={{ background: 'linear-gradient(150deg, #142D22 0%, #2D6A4F 65%, #3A8A63 100%)' }}
       >
         {/* Subtle texture overlay */}
@@ -72,14 +72,14 @@ export default async function HomePage() {
       {/* ── Stats bar ────────────────────────────────────────────────────────── */}
       <section style={{ background: 'white', borderBottom: '1px solid #EDE8DF' }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x py-6" style={{ borderColor: '#EDE8DF' }}>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-x py-3" style={{ borderColor: '#EDE8DF' }}>
             {[
               { value: '10,000+', label: 'Active Listings'  },
               { value: '47',      label: 'Counties Covered' },
               { value: '500+',    label: 'Verified Agents'  },
               { value: 'M-Pesa',  label: 'Payments'         },
             ].map(stat => (
-              <div key={stat.label} className="px-6 py-2 text-center first:pl-0 last:pr-0">
+              <div key={stat.label} className="px-6 text-center first:pl-0 last:pr-0">
                 <div className="text-2xl font-bold font-display" style={{ color: '#2D6A4F' }}>
                   {stat.value}
                 </div>
