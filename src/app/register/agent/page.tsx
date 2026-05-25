@@ -17,11 +17,27 @@ export default async function AgentRegisterPage() {
     redirect('/?auth=login&next=/register/agent')
   }
 
+  // Ensure user row exists in public.users (auth trigger may not have fired)
+  const { data: existingUser } = await supabase
+    .from('users')
+    .select('id')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (!existingUser) {
+    await supabase.from('users').insert({
+      id:        user.id,
+      email:     user.email!,
+      full_name: user.user_metadata?.full_name || '',
+      role:      'agent',
+    })
+  }
+
   // Already registered — send to dashboard
   const { data: existing } = await supabase
     .from('agents')
     .select('id')
-    .eq('profile_id', user.id)
+    .eq('user_id', user.id)
     .maybeSingle()
 
   if (existing) {
