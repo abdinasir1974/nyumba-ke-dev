@@ -161,7 +161,7 @@ export function AgentRegisterFormFull() {
   }
 
   const inputCls = [
-    'w-full rounded-xl border px-4 py-3 text-sm bg-white transition-colors',
+    'w-full rounded-xl border border-[#E9E3DA] px-4 py-3 text-sm bg-white transition-colors',
     'focus:outline-none focus:ring-2 focus:ring-[#265C3E]/20 focus:border-[#265C3E]',
   ].join(' ')
 
@@ -216,7 +216,7 @@ export function AgentRegisterFormFull() {
               id="full_name" type="text" value={personal.full_name}
               onChange={e => { setPersonal(v => ({ ...v, full_name: e.target.value })); clearErr() }}
               placeholder="e.g. Jane Muthoni"
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
 
@@ -226,7 +226,7 @@ export function AgentRegisterFormFull() {
               id="email" type="email" value={personal.email}
               onChange={e => { setPersonal(v => ({ ...v, email: e.target.value })); clearErr() }}
               placeholder="you@example.com"
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
 
@@ -236,7 +236,7 @@ export function AgentRegisterFormFull() {
               id="phone" type="tel" value={personal.phone}
               onChange={e => { setPersonal(v => ({ ...v, phone: e.target.value })); clearErr() }}
               placeholder="0712 345 678"
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
             <p className="mt-1 text-xs" style={{ color: '#9CA3AF' }}>Visible to property enquirers.</p>
           </div>
@@ -247,7 +247,7 @@ export function AgentRegisterFormFull() {
               id="whatsapp" type="tel" value={personal.whatsapp_number}
               onChange={e => { setPersonal(v => ({ ...v, whatsapp_number: e.target.value })); clearErr() }}
               placeholder="Leave blank if same as phone"
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
         </div>
@@ -268,7 +268,7 @@ export function AgentRegisterFormFull() {
               onChange={e => { setAgency(v => ({ ...v, agency_name: e.target.value })); clearErr() }}
               placeholder="e.g. Apex Properties Ltd"
               maxLength={200}
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
 
@@ -278,7 +278,7 @@ export function AgentRegisterFormFull() {
               <select
                 id="county" value={agency.county}
                 onChange={e => { setAgency(v => ({ ...v, county: e.target.value })); clearErr() }}
-                className={inputCls} style={{ borderColor: BD }}
+                className={inputCls}
               >
                 <option value="">Select county…</option>
                 {KENYA_COUNTIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -290,7 +290,7 @@ export function AgentRegisterFormFull() {
                 id="sub_county" type="text" value={agency.sub_county}
                 onChange={e => { setAgency(v => ({ ...v, sub_county: e.target.value })); clearErr() }}
                 placeholder="e.g. Westlands"
-                className={inputCls} style={{ borderColor: BD }}
+                className={inputCls}
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ export function AgentRegisterFormFull() {
               onChange={e => { setAgency(v => ({ ...v, bio: e.target.value })); clearErr() }}
               placeholder="Describe your experience and the areas you specialise in…"
               rows={4} maxLength={500}
-              className={inputCls + ' resize-none'} style={{ borderColor: BD }}
+              className={inputCls + ' resize-none'}
             />
             <p className="mt-1 text-xs text-right" style={{ color: '#9CA3AF' }}>{agency.bio.length}/500</p>
           </div>
@@ -324,7 +324,7 @@ export function AgentRegisterFormFull() {
               onChange={e => { setEarb(v => ({ ...v, earb_license_number: e.target.value })); clearErr() }}
               placeholder="e.g. EARB/2024/001234"
               maxLength={50}
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
 
@@ -334,7 +334,7 @@ export function AgentRegisterFormFull() {
               id="earb_expiry" type="date" value={earb.earb_expiry_date}
               min={minExpiry}
               onChange={e => { setEarb(v => ({ ...v, earb_expiry_date: e.target.value })); clearErr() }}
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
           </div>
 
@@ -392,14 +392,13 @@ export function AgentRegisterFormFull() {
               onChange={e => { setMpesa(v => ({ ...v, mpesa_phone: e.target.value })); clearErr() }}
               placeholder="e.g. 0712 345 678"
               maxLength={15}
-              className={inputCls} style={{ borderColor: BD }}
+              className={inputCls}
             />
             <p className="mt-1 text-xs" style={{ color: '#9CA3AF' }}>Used for receiving commission payouts via M-Pesa.</p>
           </div>
 
           <div
-            className="flex items-center justify-between rounded-xl border p-4"
-            style={{ borderColor: BD, background: '#FAFAF7' }}
+            className="flex items-center justify-between rounded-xl border border-[#E9E3DA] bg-[#FAFAF7] p-4"
           >
             <div>
               <p className="text-sm font-medium" style={{ color: '#1C1917' }}>Diaspora Agent</p>
@@ -469,7 +468,7 @@ export function AgentRegisterFormFull() {
           </div>
 
           {/* Consent checkboxes */}
-          <div className="space-y-3 border-t pt-5" style={{ borderColor: BD }}>
+          <div className="space-y-3 border-t border-[#E9E3DA] pt-5">
             <p className="text-sm font-semibold" style={{ color: '#1C1917' }}>Declarations *</p>
             {CONSENT_TEXTS.map((text, i) => (
               <label key={i} className="flex items-start gap-3 cursor-pointer">
@@ -517,8 +516,7 @@ export function AgentRegisterFormFull() {
           <button
             type="button"
             onClick={retreat}
-            className="flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-gray-50"
-            style={{ borderColor: BD, color: '#78716C' }}
+            className="flex items-center gap-2 rounded-xl border border-[#E9E3DA] px-5 py-2.5 text-sm font-semibold text-[#78716C] transition-colors hover:bg-gray-50"
           >
             <ChevronLeft className="h-4 w-4" /> Back
           </button>

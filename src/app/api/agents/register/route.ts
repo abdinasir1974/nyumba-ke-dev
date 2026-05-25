@@ -1,143 +1,186 @@
-import { NextResponse, type NextRequest } from 'next/server'
-import { createClient, createServiceClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/server'
+import { NextResponse }  from 'next/server'
 
-export async function POST(request: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
-  }
-
-  let formData: FormData
+export async function POST(req: Request) {
   try {
-    formData = await request.formData()
-  } catch {
-    return NextResponse.json({ error: 'Invalid form data.' }, { status: 400 })
-  }
+    const supabase = await createClient()
 
-  const str = (key: string) => (formData.get(key) as string | null)?.trim() ?? ''
-
-  const full_name           = str('full_name')
-  const email               = str('email')
-  const phone               = str('phone')
-  const whatsapp_number     = str('whatsapp_number')
-  const agency_name         = str('agency_name')
-  const county              = str('county')
-  const sub_county          = str('sub_county')
-  const bio                 = str('bio')
-  const earb_license_number = str('earb_license_number')
-  const earb_expiry_date    = str('earb_expiry_date')
-  const mpesa_phone         = str('mpesa_phone')
-  const is_diaspora_agent   = formData.get('is_diaspora_agent') === 'true'
-  const subscription_plan   = str('subscription_plan') || 'starter'
-  const certificate         = formData.get('certificate') as File | null
-
-  if (!full_name)           return NextResponse.json({ error: 'Full name is required.' },             { status: 400 })
-  if (!email)               return NextResponse.json({ error: 'Email address is required.' },         { status: 400 })
-  if (!agency_name)         return NextResponse.json({ error: 'Agency name is required.' },           { status: 400 })
-  if (!county)              return NextResponse.json({ error: 'County is required.' },                { status: 400 })
-  if (!earb_license_number) return NextResponse.json({ error: 'EARB licence number is required.' },  { status: 400 })
-  if (!earb_expiry_date)    return NextResponse.json({ error: 'EARB expiry date is required.' },      { status: 400 })
-  if (!mpesa_phone)         return NextResponse.json({ error: 'M-Pesa phone is required.' },         { status: 400 })
-  if (!certificate || certificate.size === 0)
-    return NextResponse.json({ error: 'EARB certificate file is required.' }, { status: 400 })
-
-  const service = createServiceClient()
-
-  // Upsert profile — update name, phone, and flip is_agent flag
-  const { error: profileError } = await service
-    .from('profiles')
-    .upsert(
-      { id: user.id, full_name, phone_number: phone, is_agent: true },
-      { onConflict: 'id' }
-    )
-  if (profileError) {
-    return NextResponse.json({ error: 'Failed to update profile.' }, { status: 500 })
-  }
-
-  // Upload EARB certificate to private bucket using service-role client
-  const ext      = certificate.name.split('.').pop() ?? 'pdf'
-  const certPath = `${user.id}/earb-${Date.now()}.${ext}`
-  const certBuf  = await certificate.arrayBuffer()
-
-  const { error: uploadError } = await service.storage
-    .from('earb-certificates')
-    .upload(certPath, certBuf, { contentType: certificate.type, upsert: true })
-
-  // Store the storage path; generate signed URLs on demand for admin review
-  const earb_certificate_url = uploadError ? null : certPath
-
-  // Insert agent row
-  const { data: agent, error: insertError } = await service
-    .from('agents')
-    .insert({
-      profile_id:           user.id,
-      agency_name,
-      county,
-      sub_county:           sub_county   || null,
-      bio:                  bio           || null,
-      earb_license_number,
-      earb_expiry_date:     earb_expiry_date || null,
-      earb_certificate_url,
-      whatsapp_number:      whatsapp_number || null,
-      mpesa_phone,
-      is_diaspora_agent,
-      subscription_plan,
-      verified_agent:       false,
-      earb_verified:        false,
-    })
-    .select()
-    .single()
-
-  if (insertError) {
-    if (insertError.code === '23505') {
-      return NextResponse.json({ error: 'That EARB licence number is already registered.' }, { status: 409 })
+    // ── 1. Verify user is authenticated ──────────────────────
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: 'You must be signed in to register as an agent.' },
+        { status: 401 }
+      )
     }
-    return NextResponse.json({ error: insertError.message }, { status: 400 })
-  }
 
-  // Admin notification via Resend — non-fatal if it fails
-  const resendKey  = process.env.RESEND_API_KEY
-  const adminEmail = process.env.ADMIN_EMAIL ?? 'admin@nyumba.ke'
-  const appUrl     = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nyumba.ke'
+    // ── 2. Parse form data ────────────────────────────────────
+    const fd                  = await req.formData()
+    const full_name           = String(fd.get('full_name')           ?? '').trim()
+    const email               = String(fd.get('email')               ?? '').trim()
+    const phone               = String(fd.get('phone')               ?? '').trim()
+    const whatsapp_number     = String(fd.get('whatsapp_number')     ?? '').trim()
+    const agency_name         = String(fd.get('agency_name')         ?? '').trim()
+    const county              = String(fd.get('county')              ?? '').trim()
+    const sub_county          = String(fd.get('sub_county')          ?? '').trim()
+    const bio                 = String(fd.get('bio')                 ?? '').trim()
+    const earb_license_number = String(fd.get('earb_license_number') ?? '').trim()
+    const earb_expiry_date    = String(fd.get('earb_expiry_date')    ?? '').trim()
+    const mpesa_phone         = String(fd.get('mpesa_phone')         ?? '').trim()
+    const is_diaspora_agent   = fd.get('is_diaspora_agent') === 'true'
+    const subscription_plan   = String(fd.get('subscription_plan')   ?? 'starter')
+    const certificate         = fd.get('certificate') as File | null
 
-  if (resendKey) {
-    try {
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization:  `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from:    'Nyumba.ke <noreply@nyumba.ke>',
-          to:      [adminEmail],
-          subject: `New Agent Registration — ${agency_name}`,
-          html: `
-            <h2 style="color:#265C3E">New Agent Registration</h2>
-            <table style="border-collapse:collapse;font-family:sans-serif;font-size:14px">
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Name</td><td><strong>${full_name}</strong></td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Email</td><td>${email}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Phone</td><td>${phone}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Agency</td><td>${agency_name}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">County</td><td>${county}${sub_county ? `, ${sub_county}` : ''}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">EARB Licence</td><td>${earb_license_number} (expires ${earb_expiry_date})</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">M-Pesa</td><td>${mpesa_phone}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Plan</td><td>${subscription_plan}</td></tr>
-              <tr><td style="padding:4px 12px 4px 0;color:#78716C">Diaspora</td><td>${is_diaspora_agent ? 'Yes' : 'No'}</td></tr>
-            </table>
-            <p style="margin-top:20px">
-              <a href="${appUrl}/dashboard" style="background:#265C3E;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:14px">
-                Review in Admin Dashboard →
-              </a>
-            </p>
-          `,
-        }),
+    // ── 3. Server-side validation ─────────────────────────────
+    if (!full_name)           return NextResponse.json({ error: 'Full name is required.'           }, { status: 400 })
+    if (!agency_name)         return NextResponse.json({ error: 'Agency name is required.'         }, { status: 400 })
+    if (!county)              return NextResponse.json({ error: 'County is required.'              }, { status: 400 })
+    if (!earb_license_number) return NextResponse.json({ error: 'EARB licence number is required.' }, { status: 400 })
+    if (!mpesa_phone)         return NextResponse.json({ error: 'M-Pesa phone is required.'        }, { status: 400 })
+
+    // ── 4. Check not already registered ──────────────────────
+    const { data: existing } = await supabase
+      .from('agents')
+      .select('id')
+      .eq('user_id', user.id)   // ← user_id not profile_id
+      .maybeSingle()
+
+    if (existing) {
+      return NextResponse.json(
+        { error: 'You are already registered as an agent.' },
+        { status: 409 }
+      )
+    }
+
+    // ── 5. Ensure user exists in public.users ─────────────────
+    // (auth trigger may not have fired if user registered before
+    //  the trigger was created)
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (!existingUser) {
+      const { error: userErr } = await supabase
+        .from('users')
+        .insert({
+          id:        user.id,
+          email:     user.email ?? email,
+          full_name: full_name,
+          phone:     phone || null,
+          role:      'agent',
+        })
+      if (userErr) {
+        console.error('Failed to create user record:', userErr)
+        return NextResponse.json(
+          { error: 'Failed to create user record: ' + userErr.message },
+          { status: 500 }
+        )
+      }
+    } else {
+      // Update existing user with latest details
+      await supabase
+        .from('users')
+        .update({
+          full_name:        full_name,
+          phone:            phone || null,
+          whatsapp_number:  whatsapp_number || null,
+          role:             'agent',
+        })
+        .eq('id', user.id)
+    }
+
+    // ── 6. Upload EARB certificate to Supabase Storage ───────
+    let certificate_url: string | null = null
+
+    if (certificate && certificate.size > 0) {
+      const ext      = certificate.name.split('.').pop() ?? 'pdf'
+      const filePath = `earb-certificates/${user.id}-${Date.now()}.${ext}`
+      const buffer   = await certificate.arrayBuffer()
+
+      const { error: uploadErr } = await supabase.storage
+        .from('documents')
+        .upload(filePath, buffer, {
+          contentType: certificate.type,
+          upsert:      false,
+        })
+
+      if (uploadErr) {
+        // Non-fatal — log but continue without cert URL
+        console.error('Certificate upload failed:', uploadErr.message)
+      } else {
+        const { data: { publicUrl } } = supabase.storage
+          .from('documents')
+          .getPublicUrl(filePath)
+        certificate_url = publicUrl
+      }
+    }
+
+    // ── 7. Insert agent record ────────────────────────────────
+    const { data: agent, error: agentErr } = await supabase
+      .from('agents')
+      .insert({
+        user_id:              user.id,       // ← correct column name
+        agency_name:          agency_name,
+        earb_license_number:  earb_license_number,
+        earb_verified:        false,         // admin verifies manually
+        earb_verified_at:     null,
+        bio:                  bio || null,
+        county:               county,
+        sub_county:           sub_county || null,
+        mpesa_phone:          mpesa_phone,
+        whatsapp_number:      whatsapp_number || null,
+        is_diaspora_agent:    is_diaspora_agent,
+        subscription_plan:    subscription_plan,
+        subscription_expires: null,          // set after payment
+        verified:             false,         // admin activates
+        rating:               0,
+        total_reviews:        0,
       })
-    } catch {
-      console.error('[agents/register] Failed to send admin notification email')
-    }
-  }
+      .select('id')
+      .single()
 
-  return NextResponse.json({ agent }, { status: 201 })
+    if (agentErr) {
+      console.error('Agent insert error:', agentErr)
+      return NextResponse.json(
+        { error: 'Registration failed: ' + agentErr.message },
+        { status: 500 }
+      )
+    }
+
+    // ── 8. Store certificate URL in title_deeds or agent notes─
+    // If you have a separate certificates table, insert here.
+    // For now we log it to the audit log.
+    if (certificate_url) {
+      await supabase.from('admin_audit_log').insert({
+        admin_id:    user.id,
+        action:      'earb_certificate_uploaded',
+        target_id:   agent.id,
+        target_type: 'agent',
+        notes:       certificate_url,
+      })
+    }
+
+    // ── 9. Log to admin audit trail ───────────────────────────
+    await supabase.from('admin_audit_log').insert({
+      admin_id:    user.id,
+      action:      'agent_registration_submitted',
+      target_id:   agent.id,
+      target_type: 'agent',
+      notes:       `${full_name} — ${agency_name} — EARB: ${earb_license_number} — Plan: ${subscription_plan}`,
+    })
+
+    return NextResponse.json(
+      { success: true, agent_id: agent.id },
+      { status: 201 }
+    )
+
+  } catch (err) {
+    console.error('Unexpected error in agent registration:', err)
+    return NextResponse.json(
+      { error: 'An unexpected error occurred. Please try again.' },
+      { status: 500 }
+    )
+  }
 }
