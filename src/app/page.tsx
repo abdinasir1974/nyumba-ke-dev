@@ -1,8 +1,8 @@
 import Link from 'next/link'
-import { MapPin, TrendingUp, Shield, Smartphone } from 'lucide-react'
+import { MapPin, Shield, Smartphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { HomepageSearch } from '@/components/home/HomepageSearch'
-import { FeaturedProperties } from '@/components/home/FeaturedProperties'
+import { PropertyTabs } from '@/components/home/PropertyTabs'
 import type { Property } from '@/lib/types'
 
 const PROP_SELECT = `
@@ -17,32 +17,48 @@ const PROP_SELECT = `
 export default async function HomePage() {
   const supabase = await createClient()
 
-  const { data: featured } = await supabase
-    .from('properties')
-    .select(PROP_SELECT)
-    .eq('status', 'active')
-    .eq('is_featured', true)
-    .order('created_at', { ascending: false })
-    .limit(6)
+  const [{ data: saleData }, { data: rentData }] = await Promise.all([
+    supabase
+      .from('properties')
+      .select(PROP_SELECT)
+      .eq('status', 'active')
+      .eq('listing_type', 'sale')
+      .order('created_at', { ascending: false })
+      .limit(6),
+    supabase
+      .from('properties')
+      .select(PROP_SELECT)
+      .eq('status', 'active')
+      .eq('listing_type', 'rent')
+      .order('created_at', { ascending: false })
+      .limit(6),
+  ])
 
-  const properties = (featured ?? []) as unknown as Property[]
+  const saleProperties = (saleData ?? []) as unknown as Property[]
+  const rentProperties = (rentData ?? []) as unknown as Property[]
 
   return (
     <div style={{ background: '#FAFAF7', color: '#1C1917' }}>
 
-      {/* ── Hero ─────────────────────────────────────────────────────────────── */}
+      {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <section
-        className="relative overflow-hidden pt-6 pb-24 sm:pb-32 text-white"
-        style={{ background: 'linear-gradient(150deg, #142D22 0%, #2D6A4F 65%, #3A8A63 100%)' }}
+        className="relative overflow-hidden text-white"
+        style={{
+          background: 'linear-gradient(150deg, #142D22 0%, #265C3E 65%, #337A55 100%)',
+          paddingTop: '60px',
+          paddingBottom: '52px',
+        }}
       >
-        {/* Subtle texture overlay */}
         <div
           className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: "url('/images/nairobi-hero.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}
+          style={{
+            backgroundImage: "url('/images/nairobi-hero.jpg')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
         />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          {/* Pill badge */}
           <span
             className="inline-block rounded-full px-4 py-1.5 text-sm font-medium mb-8"
             style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)' }}
@@ -50,7 +66,6 @@ export default async function HomePage() {
             Now available in all 47 counties · M-Pesa enabled
           </span>
 
-          {/* Headline */}
           <h1 className="font-display font-bold leading-[1.1] text-5xl sm:text-6xl lg:text-7xl mb-5">
             Find Your Home
             <br />
@@ -64,15 +79,17 @@ export default async function HomePage() {
             Nyumba yako, sehemu yako ya moyo.
           </p>
 
-          {/* Search */}
           <HomepageSearch />
         </div>
       </section>
 
-      {/* ── Stats bar ────────────────────────────────────────────────────────── */}
-      <section style={{ background: 'white', borderBottom: '1px solid #EDE8DF' }}>
+      {/* ── Stats bar ─────────────────────────────────────────────────────── */}
+      <section style={{ background: 'white', borderBottom: '1px solid #E9E3DA' }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-x py-3" style={{ borderColor: '#EDE8DF' }}>
+          <div
+            className="grid grid-cols-2 md:grid-cols-4 divide-x"
+            style={{ borderColor: '#E9E3DA', paddingTop: '18px', paddingBottom: '18px' }}
+          >
             {[
               { value: '10,000+', label: 'Active Listings'  },
               { value: '47',      label: 'Counties Covered' },
@@ -80,7 +97,7 @@ export default async function HomePage() {
               { value: 'M-Pesa',  label: 'Payments'         },
             ].map(stat => (
               <div key={stat.label} className="px-6 text-center first:pl-0 last:pr-0">
-                <div className="text-2xl font-bold font-display" style={{ color: '#2D6A4F' }}>
+                <div className="text-2xl font-bold font-display" style={{ color: '#265C3E' }}>
                   {stat.value}
                 </div>
                 <div className="mt-0.5 text-xs" style={{ color: '#78716C' }}>{stat.label}</div>
@@ -90,64 +107,40 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Featured properties ───────────────────────────────────────────────── */}
-      <section className="py-16" style={{ background: '#FAFAF7' }}>
+      {/* ── Property grid ─────────────────────────────────────────────────── */}
+      <section style={{ background: '#FAFAF7', paddingTop: '52px', paddingBottom: '52px' }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Section header */}
           <div className="flex items-end justify-between mb-8">
             <div>
-              <h2
-                className="font-display font-bold text-3xl sm:text-4xl"
-                style={{ color: '#1C1917' }}
-              >
-                Featured Properties
+              <h2 className="font-display font-bold text-3xl sm:text-4xl" style={{ color: '#1C1917' }}>
+                Properties
               </h2>
               <p className="mt-1 text-sm" style={{ color: '#78716C' }}>
-                Hand-picked listings across Kenya
+                Browse listings across Kenya
               </p>
             </div>
             <Link
-              href="/buy?featured=true"
+              href="/buy"
               className="text-sm font-semibold hidden sm:block hover:underline"
-              style={{ color: '#2D6A4F' }}
+              style={{ color: '#265C3E' }}
             >
               View all →
             </Link>
           </div>
 
-          {properties.length > 0 ? (
-            <FeaturedProperties properties={properties} />
-          ) : (
-            /* Empty state */
-            <div
-              className="rounded-2xl border py-20 text-center"
-              style={{ borderColor: '#EDE8DF' }}
-            >
-              <p className="text-sm" style={{ color: '#78716C' }}>
-                No featured properties yet — check back soon.
-              </p>
-              <Link
-                href="/buy"
-                className="mt-4 inline-block text-sm font-semibold hover:underline"
-                style={{ color: '#2D6A4F' }}
-              >
-                Browse all listings →
-              </Link>
-            </div>
-          )}
-
-          <div className="mt-6 text-center sm:hidden">
-            <Link href="/buy?featured=true" className="text-sm font-semibold" style={{ color: '#2D6A4F' }}>
-              View all featured →
-            </Link>
-          </div>
+          <PropertyTabs saleProperties={saleProperties} rentProperties={rentProperties} />
         </div>
       </section>
 
-      {/* ── Why Nyumba.ke ─────────────────────────────────────────────────────── */}
+      {/* ── Why Nyumba.ke ─────────────────────────────────────────────────── */}
       <section
-        className="py-16 border-t"
-        style={{ background: 'white', borderColor: '#EDE8DF' }}
+        className="border-t"
+        style={{
+          background: 'white',
+          borderColor: '#E9E3DA',
+          paddingTop: '52px',
+          paddingBottom: '52px',
+        }}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2
@@ -156,7 +149,7 @@ export default async function HomePage() {
           >
             Why Nyumba.ke?
           </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
             {[
               {
                 icon: MapPin,
@@ -169,11 +162,6 @@ export default async function HomePage() {
                 desc:  'Pay viewing fees and deposits directly with M-Pesa — no bank needed.',
               },
               {
-                icon: TrendingUp,
-                title: 'AI-Powered Search',
-                desc:  'Search in Swahili or English and get smart, personalised results.',
-              },
-              {
                 icon: Shield,
                 title: 'Verified Listings',
                 desc:  'Agent-verified rentals and Ardhisasa title deed validation for sale properties.',
@@ -182,13 +170,13 @@ export default async function HomePage() {
               <div
                 key={item.title}
                 className="rounded-2xl border p-6 text-center"
-                style={{ borderColor: '#EDE8DF', background: '#FAFAF7' }}
+                style={{ borderColor: '#E9E3DA', background: '#FAFAF7' }}
               >
                 <div
                   className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
                   style={{ background: '#E8F3EC' }}
                 >
-                  <item.icon className="h-6 w-6" style={{ color: '#2D6A4F' }} />
+                  <item.icon className="h-6 w-6" style={{ color: '#265C3E' }} />
                 </div>
                 <h3 className="text-base font-semibold" style={{ color: '#1C1917' }}>
                   {item.title}
@@ -202,8 +190,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── CTA banner ────────────────────────────────────────────────────────── */}
-      <section className="py-20 text-white" style={{ background: '#2D6A4F' }}>
+      {/* ── CTA banner ────────────────────────────────────────────────────── */}
+      <section
+        className="text-white"
+        style={{ background: '#265C3E', paddingTop: '52px', paddingBottom: '52px' }}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-display font-bold text-3xl sm:text-4xl mb-3">
             Ready to List or Find?
@@ -215,7 +206,7 @@ export default async function HomePage() {
             <Link
               href="/dashboard/new"
               className="rounded-xl px-8 py-3 text-sm font-semibold transition-colors hover:bg-gray-50"
-              style={{ background: 'white', color: '#2D6A4F' }}
+              style={{ background: 'white', color: '#265C3E' }}
             >
               List Property Free
             </Link>

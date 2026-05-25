@@ -11,6 +11,7 @@ interface PropertyCardProps {
   saved?: boolean
   onSave?: (id: string) => void
   lang?: 'en' | 'sw'
+  imageHeight?: number
 }
 
 const LISTING_BADGE: Record<string, { label: string; labelSw: string; variant: 'sale' | 'rent' | 'short_let' }> = {
@@ -19,7 +20,7 @@ const LISTING_BADGE: Record<string, { label: string; labelSw: string; variant: '
   short_let: { label: 'Short Let',  labelSw: 'Kwa Muda',   variant: 'short_let' },
 }
 
-export function PropertyCard({ property, saved = false, onSave, lang = 'en' }: PropertyCardProps) {
+export function PropertyCard({ property, saved = false, onSave, lang = 'en', imageHeight }: PropertyCardProps) {
   const listing = LISTING_BADGE[property.listing_type]
 
   // Resolve cover image from property_images relation
@@ -38,7 +39,11 @@ export function PropertyCard({ property, saved = false, onSave, lang = 'en' }: P
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
       {/* Image */}
-      <Link href={`/property/${property.id}`} className="relative block aspect-[4/3] overflow-hidden bg-gray-100">
+      <Link
+        href={`/property/${property.id}`}
+        className={`relative block overflow-hidden bg-gray-100 ${imageHeight ? '' : 'aspect-[4/3]'}`}
+        style={imageHeight ? { height: imageHeight } : undefined}
+      >
         {cover ? (
           <Image
             src={cover}
