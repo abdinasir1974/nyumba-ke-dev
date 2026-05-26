@@ -14,7 +14,7 @@ export default async function AgentRegisterPage() {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/?auth=login&next=/register/agent')
+    redirect('/login?next=/register/agent')
   }
 
   // Check if user exists in public.users table — if not, create them
