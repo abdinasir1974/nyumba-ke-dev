@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, BedDouble, Bath, Maximize2, Heart } from 'lucide-react'
+import { MapPin, BedDouble, Bath, Maximize2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
+import { SaveButton } from '@/components/property/SaveButton'
 import { formatKESShort } from '@/lib/constants/kenya'
 import { timeAgo } from '@/lib/utils'
 import type { Property } from '@/lib/types'
@@ -9,7 +10,6 @@ import type { Property } from '@/lib/types'
 interface PropertyCardProps {
   property: Property
   saved?: boolean
-  onSave?: (id: string) => void
   lang?: 'en' | 'sw'
   imageHeight?: number
 }
@@ -20,7 +20,7 @@ const LISTING_BADGE: Record<string, { label: string; labelSw: string; variant: '
   short_let: { label: 'Short Let',  labelSw: 'Kwa Muda',   variant: 'short_let' },
 }
 
-export function PropertyCard({ property, saved = false, onSave, lang = 'en', imageHeight }: PropertyCardProps) {
+export function PropertyCard({ property, saved = false, lang = 'en', imageHeight }: PropertyCardProps) {
   const listing = LISTING_BADGE[property.listing_type]
 
   // Resolve cover image from property_images relation
@@ -71,15 +71,7 @@ export function PropertyCard({ property, saved = false, onSave, lang = 'en', ima
         </div>
 
         {/* Save button */}
-        {onSave && (
-          <button
-            onClick={e => { e.preventDefault(); onSave(property.id) }}
-            className="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-gray-400 shadow backdrop-blur-sm transition hover:text-brand-500"
-            aria-label={saved ? 'Remove from saved' : 'Save property'}
-          >
-            <Heart className={`h-4 w-4 ${saved ? 'fill-brand-500 text-brand-500' : ''}`} />
-          </button>
-        )}
+        <SaveButton propertyId={property.id} initialSaved={saved} />
       </Link>
 
       {/* Content */}
