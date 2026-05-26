@@ -3,6 +3,7 @@ import { MapPin, Shield, Smartphone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { HomepageSearch } from '@/components/home/HomepageSearch'
 import { PropertyTabs } from '@/components/home/PropertyTabs'
+import { RegisterAgentButton } from '@/components/auth/RegisterAgentButton'
 import type { Property } from '@/lib/types'
 
 const PROP_SELECT = `
@@ -14,7 +15,14 @@ const PROP_SELECT = `
   agents ( id, agency_name, verified, rating )
 `
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: { auth?: string; next?: string }
+}) {
+  const authParam   = searchParams?.auth
+  const nextParam   = searchParams?.next ?? '/register/agent'
+  const autoOpenAuth = authParam === 'login'
   const supabase = await createClient()
 
   const [{ data: saleData }, { data: rentData }] = await Promise.all([
@@ -210,13 +218,14 @@ export default async function HomePage() {
             >
               List Property Free
             </Link>
-            <Link
-              href="/agents/register"
+            <RegisterAgentButton
+              autoOpen={autoOpenAuth}
+              redirectTo={nextParam}
               className="rounded-xl border px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               style={{ borderColor: 'rgba(255,255,255,0.30)', background: 'rgba(255,255,255,0.08)' }}
             >
               Register as Agent
-            </Link>
+            </RegisterAgentButton>
           </div>
         </div>
       </section>
