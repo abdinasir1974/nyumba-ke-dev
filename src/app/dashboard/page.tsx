@@ -22,10 +22,10 @@ export default async function DashboardPage() {
       .select(`
         id,
         message,
-        phone_number,
+        contact_phone,
         status,
         created_at,
-        users:profiles!sender_id ( id, full_name, phone_number ),
+        users:profiles!user_id ( id, full_name, phone ),
         property:properties!property_id ( title )
       `)
       .in(
@@ -128,9 +128,9 @@ export default async function DashboardPage() {
                   <tr key={inq.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">
-                        {(inq.users as { full_name?: string } | null)?.full_name ?? inq.phone_number}
+                        {(inq.users as { full_name?: string } | null)?.full_name ?? inq.contact_phone}
                       </p>
-                      <p className="text-xs text-gray-400">{inq.phone_number}</p>
+                      <p className="text-xs text-gray-400">{inq.contact_phone}</p>
                     </td>
                     <td className="hidden px-4 py-3 text-gray-600 sm:table-cell">
                       <span className="line-clamp-1">{(inq.property as { title?: string })?.title}</span>

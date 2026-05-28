@@ -33,7 +33,7 @@ export default function EnquiryForm({ propertyId, agentId, agentWhatsApp, proper
           property_id: propertyId,
           agent_id:    agentId,
           full_name:   name,
-          phone_number: phone,
+          contact_phone: phone,
           message,
         }),
       })

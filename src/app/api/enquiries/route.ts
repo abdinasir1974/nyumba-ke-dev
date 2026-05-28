@@ -7,20 +7,20 @@ export async function POST(req: Request) {
     const { data: { user } } = await supabase.auth.getUser()
 
     const body = await req.json()
-    const { property_id, agent_id, phone_number, message, viewing_date } = body
+    const { property_id, agent_id, contact_phone, message, viewing_date } = body
 
-    if (!property_id)  return NextResponse.json({ error: 'property_id is required' }, { status: 400 })
-    if (!agent_id)     return NextResponse.json({ error: 'agent_id is required' },    { status: 400 })
-    if (!phone_number) return NextResponse.json({ error: 'Phone number is required' }, { status: 400 })
-    if (!message)      return NextResponse.json({ error: 'Message is required' },      { status: 400 })
+    if (!property_id)   return NextResponse.json({ error: 'property_id is required' }, { status: 400 })
+    if (!agent_id)      return NextResponse.json({ error: 'agent_id is required' },    { status: 400 })
+    if (!contact_phone) return NextResponse.json({ error: 'Phone number is required' }, { status: 400 })
+    if (!message)       return NextResponse.json({ error: 'Message is required' },      { status: 400 })
 
     const { data, error } = await supabase
       .from('enquiries')
       .insert({
         property_id,
         agent_id,
-        sender_id:    user?.id ?? null,
-        phone_number,
+        user_id:      user?.id ?? null,
+        contact_phone,
         message,
         viewing_date: viewing_date || null,
         status:       'new',
