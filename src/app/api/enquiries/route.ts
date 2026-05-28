@@ -1,6 +1,51 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 
+export async function GET(req: Request) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    }
+
+    const { searchParams } = new URL(req.url)
+    const status = searchParams.get('status') // new | replied | closed
+
+    let query = supabase
+      .from('enquiries')
+      .select(`
+        id,
+        property_id,
+        agent_id,
+        user_id,
+        contact_phone,
+        message,
+        viewing_date,
+        status,
+        created_at,
+        properties ( id, title, address ),
+        profiles!user_id ( full_name, email )
+      `)
+      .order('created_at', { ascending: false })
+
+    if (status) query = query.eq('status', status)
+
+    const { data, error } = await query
+
+    if (error) {
+      console.error('Enquiries fetch error:', error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({ enquiries: data })
+  } catch (err) {
+    console.error('Enquiries GET error:', err)
+    return NextResponse.json({ error: 'Failed to fetch enquiries' }, { status: 500 })
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const supabase = await createClient()

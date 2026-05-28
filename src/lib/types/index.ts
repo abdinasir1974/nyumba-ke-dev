@@ -22,7 +22,7 @@ export type Language = 'en' | 'sw'
 export interface Profile {
   id: string
   full_name: string | null
-  phone_number: string | null
+  phone: string | null
   avatar_url: string | null
   is_agent: boolean
   is_verified: boolean
@@ -136,11 +136,11 @@ export interface Property {
 export interface Inquiry {
   id: string
   property_id: string
-  sender_id: string | null
+  user_id: string | null
   agent_id: string | null
   full_name: string
   email: string | null
-  phone_number: string
+  contact_phone: string
   message: string | null
   preferred_lang: Language
   viewing_date: string | null
