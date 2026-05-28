@@ -2,15 +2,16 @@
 
 import { useState } from 'react'
 import { MessageSquare } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
 
 interface Props {
   propertyId: string
   agentId: string | null
+  agentWhatsApp?: string | null
+  propertyTitle?: string
 }
 
-export default function EnquiryForm({ propertyId, agentId }: Props) {
+export default function EnquiryForm({ propertyId, agentId, agentWhatsApp, propertyTitle }: Props) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -25,33 +26,44 @@ export default function EnquiryForm({ propertyId, agentId }: Props) {
     setError('')
 
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-
-      const { error: insertError } = await supabase
-        .from('inquiries')
-        .insert({
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           property_id: propertyId,
-          agent_id: agentId,
-          sender_id: user?.id ?? null,
-          full_name: name,
+          agent_id:    agentId,
+          full_name:   name,
           phone_number: phone,
           message,
-          status: 'new',
-        })
+        }),
+      })
 
-      if (insertError) throw insertError
+      const json = await res.json()
+
+      if (!res.ok) {
+        setError(json.error ?? 'Failed to send enquiry. Please try again.')
+        return
+      }
 
       setSuccess(true)
       setName('')
       setPhone('')
       setMessage('')
     } catch (err) {
-      setError('Failed to send enquiry. Please try again.')
       console.error(err)
+      setError('Failed to send enquiry. Please try again.')
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleWhatsApp = () => {
+    if (!agentWhatsApp) return
+    const text = encodeURIComponent(
+      'Hello, I am interested in: ' + (propertyTitle ?? 'this property') +
+      '\n' + window.location.href
+    )
+    window.open('https://wa.me/' + agentWhatsApp + '?text=' + text, '_blank')
   }
 
   if (success) {
@@ -65,7 +77,7 @@ export default function EnquiryForm({ propertyId, agentId }: Props) {
   if (!open) {
     return (
       <Button variant="outline" className="w-full" onClick={() => setOpen(true)}>
-        <MessageSquare className="h-4 w-4" /> Send Inquiry
+        <MessageSquare className="h-4 w-4" /> Send Enquiry
       </Button>
     )
   }
@@ -105,6 +117,7 @@ export default function EnquiryForm({ propertyId, agentId }: Props) {
           size="sm"
           className="flex-1"
           onClick={() => setOpen(false)}
+          disabled={loading}
         >
           Cancel
         </Button>

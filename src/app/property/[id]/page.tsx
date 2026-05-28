@@ -315,7 +315,12 @@ export default async function PropertyDetailPage({ params }: Props) {
                     <Phone className="h-4 w-4" /> WhatsApp
                   </Button>
                 </a>
-                <EnquiryForm propertyId={p.id} agentId={agent?.id ?? null} />
+                <EnquiryForm
+                  propertyId={p.id}
+                  agentId={agent?.id ?? null}
+                  agentWhatsApp={agent?.whatsapp_number ?? null}
+                  propertyTitle={p.title}
+                />
               </div>
             </div>
           )}
