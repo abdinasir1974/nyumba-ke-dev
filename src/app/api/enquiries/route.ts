@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     if (!message)      return NextResponse.json({ error: 'Message is required' },      { status: 400 })
 
     const { data, error } = await supabase
-      .from('inquiries')
+      .from('enquiries')
       .insert({
         property_id,
         agent_id,
