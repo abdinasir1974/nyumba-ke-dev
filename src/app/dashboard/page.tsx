@@ -19,7 +19,15 @@ export default async function DashboardPage() {
       .limit(6),
     supabase
       .from('enquiries')
-      .select('*, property:properties(title)')
+      .select(`
+        id,
+        message,
+        phone_number,
+        status,
+        created_at,
+        users:profiles!sender_id ( id, full_name, phone_number ),
+        property:properties!property_id ( title )
+      `)
       .in(
         'property_id',
         (await supabase.from('properties').select('id').eq('owner_id', user!.id)).data?.map(p => p.id) ?? []
@@ -119,7 +127,9 @@ export default async function DashboardPage() {
                 {enquiries.map(inq => (
                   <tr key={inq.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-800">{inq.full_name}</p>
+                      <p className="font-medium text-gray-800">
+                        {(inq.users as { full_name?: string } | null)?.full_name ?? inq.phone_number}
+                      </p>
                       <p className="text-xs text-gray-400">{inq.phone_number}</p>
                     </td>
                     <td className="hidden px-4 py-3 text-gray-600 sm:table-cell">

@@ -7,11 +7,10 @@ export async function POST(req: Request) {
     const { data: { user } } = await supabase.auth.getUser()
 
     const body = await req.json()
-    const { property_id, agent_id, full_name, phone_number, message, viewing_date } = body
+    const { property_id, agent_id, phone_number, message, viewing_date } = body
 
     if (!property_id)  return NextResponse.json({ error: 'property_id is required' }, { status: 400 })
     if (!agent_id)     return NextResponse.json({ error: 'agent_id is required' },    { status: 400 })
-    if (!full_name)    return NextResponse.json({ error: 'Name is required' },         { status: 400 })
     if (!phone_number) return NextResponse.json({ error: 'Phone number is required' }, { status: 400 })
     if (!message)      return NextResponse.json({ error: 'Message is required' },      { status: 400 })
 
@@ -21,7 +20,6 @@ export async function POST(req: Request) {
         property_id,
         agent_id,
         sender_id:    user?.id ?? null,
-        full_name,
         phone_number,
         message,
         viewing_date: viewing_date || null,
