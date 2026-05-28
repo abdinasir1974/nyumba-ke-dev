@@ -35,7 +35,7 @@ export interface Profile {
 
 export interface Agent {
   id: string
-  profile_id: string
+  user_id: string
   agency_name: string | null
   earb_license_number: string | null
   bio: string | null
@@ -44,7 +44,7 @@ export interface Agent {
   counties_served: number[] | null
   rating: number
   review_count: number
-  verified_agent: boolean
+  verified: boolean
   whatsapp_number: string | null
   website_url: string | null
   logo_url: string | null
