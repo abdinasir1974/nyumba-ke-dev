@@ -18,7 +18,7 @@ export default async function AgentsPage() {
     .from('agents')
     .select(`
       *,
-      profile:profiles!user_id(full_name, avatar_url, phone_number),
+      profile:profiles!user_id(full_name, avatar_url, phone),
       _count:properties(count)
     `)
     .order('rating', { ascending: false })
@@ -36,7 +36,7 @@ export default async function AgentsPage() {
       {agents && agents.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {agents.map(agent => {
-            const profile = agent.profile as { full_name?: string; avatar_url?: string; phone_number?: string }
+            const profile = agent.profile as { full_name?: string; avatar_url?: string; phone?: string }
             const name    = profile?.full_name ?? 'Agent'
 
             return (
@@ -83,10 +83,10 @@ export default async function AgentsPage() {
                 )}
 
                 {/* Contact */}
-                {profile?.phone_number && (
+                {profile?.phone && (
                   <div className="flex items-center gap-1.5 text-xs text-gray-500">
                     <Phone className="h-3.5 w-3.5" />
-                    <span>{profile.phone_number}</span>
+                    <span>{profile.phone}</span>
                   </div>
                 )}
               </Link>
