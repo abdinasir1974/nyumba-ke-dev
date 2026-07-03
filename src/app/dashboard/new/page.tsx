@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
+import { ImageUpload } from '@/components/ui/ImageUpload'
 import { createClient } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
 import type { PropertyType, ListingType } from '@/lib/types'
@@ -16,6 +17,12 @@ export default function NewListingPage() {
   const router  = useRouter()
   const [step, setStep]     = useState(1)
   const [loading, setLoading] = useState(false)
+  const [userId, setUserId]   = useState<string | null>(null)
+  const [images, setImages]   = useState<string[]>([])
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null))
+  }, [])
 
   const [form, setForm] = useState({
     title:          '',
@@ -89,6 +96,8 @@ export default function NewListingPage() {
       is_furnished:      form.is_furnished,
       title_deed_type:   form.title_deed_type || null,
       car_spaces:        parseInt(form.car_spaces),
+      cover_image_url:   images[0] ?? null,
+      images,
     }
 
     const { error } = await supabase.from('properties').insert(payload)
@@ -109,11 +118,11 @@ export default function NewListingPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="section-heading mb-1">Add New Listing</h1>
-      <p className="text-sm text-gray-500 mb-8">Step {step} of 3</p>
+      <p className="text-sm text-gray-500 mb-8">Step {step} of 4</p>
 
       {/* Progress */}
       <div className="mb-8 flex gap-2">
-        {[1, 2, 3].map(s => (
+        {[1, 2, 3, 4].map(s => (
           <div key={s} className={`h-1.5 flex-1 rounded-full ${s <= step ? 'bg-brand-600' : 'bg-gray-200'}`} />
         ))}
       </div>
@@ -252,6 +261,18 @@ export default function NewListingPage() {
         </div>
       )}
 
+      {/* Step 4: Photos */}
+      {step === 4 && (
+        <div className="space-y-5">
+          <h2 className="text-base font-semibold text-gray-900">Photos</h2>
+          {userId ? (
+            <ImageUpload value={images} onChange={setImages} userId={userId} />
+          ) : (
+            <p className="text-sm text-gray-500">You must be signed in to upload photos.</p>
+          )}
+        </div>
+      )}
+
       {/* Navigation */}
       <div className="mt-8 flex gap-3">
         {step > 1 && (
@@ -259,7 +280,7 @@ export default function NewListingPage() {
             Back
           </Button>
         )}
-        {step < 3 ? (
+        {step < 4 ? (
           <Button onClick={() => setStep(s => s + 1)} className="flex-1 sm:flex-none">
             Continue
           </Button>
