@@ -37,8 +37,6 @@ export async function POST(request: NextRequest) {
           parsed.mpesaReceiptNumber,
           transaction.transaction_type,
         ),
-        alert_type: 'mpesa_confirm',
-        user_id:    transaction.user_id ?? undefined,
       }).catch(console.error)
     }
   }

@@ -50,13 +50,33 @@ export default function NewListingPage() {
     setLoading(true)
     const supabase = createClient()
 
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      toast.error('You must be signed in to create a listing')
+      setLoading(false)
+      return
+    }
+
+    // Link to the agent record if this user is a registered agent
+    const { data: agent } = await supabase
+      .from('agents')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    const price = parseInt(form.price_kes)
+
     const payload = {
+      owner_id:          user.id,
+      agent_id:          agent?.id ?? null,
+      status:            'pending',
       title:             form.title,
       description:       form.description || null,
       property_type:     form.property_type,
       listing_type:      form.listing_type,
-      price_kes:         form.listing_type === 'sale' ? parseInt(form.price_kes) : null,
-      rent_per_month_kes:form.listing_type !== 'sale' ? parseInt(form.price_kes) : null,
+      price,
+      price_kes:         form.listing_type === 'sale' ? price : null,
+      rent_per_month_kes:form.listing_type !== 'sale' ? price : null,
       bedrooms:          form.bedrooms       ? parseInt(form.bedrooms)       : null,
       bathrooms:         form.bathrooms      ? parseInt(form.bathrooms)      : null,
       house_size_sqm:    form.house_size_sqm ? parseFloat(form.house_size_sqm) : null,
@@ -71,7 +91,7 @@ export default function NewListingPage() {
       car_spaces:        parseInt(form.car_spaces),
     }
 
-    const { data, error } = await supabase.from('properties').insert(payload).select().single()
+    const { error } = await supabase.from('properties').insert(payload)
 
     if (error) {
       toast.error(error.message)
@@ -79,8 +99,8 @@ export default function NewListingPage() {
       return
     }
 
-    toast.success('Listing created!')
-    router.push(`/property/${data.id}`)
+    toast.success('Listing submitted for review!')
+    router.push('/dashboard/listings')
   }
 
   const inputCls = 'w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none'

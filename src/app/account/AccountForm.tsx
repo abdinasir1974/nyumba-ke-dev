@@ -70,7 +70,7 @@ export function AccountForm({ profile, userId }: AccountFormProps) {
         <label className="block text-sm font-medium text-gray-700">Preferred Language</label>
         <select
           value={preferredLang}
-          onChange={e => setPreferredLang(e.target.value)}
+          onChange={e => setPreferredLang(e.target.value as 'en' | 'sw')}
           className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
         >
           <option value="en">English</option>

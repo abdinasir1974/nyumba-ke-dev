@@ -27,9 +27,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const results = await sendSms({
-      to:         body.to,
-      message:    body.message,
-      alert_type: body.alert_type,
+      to:      body.to,
+      message: body.message,
     })
 
     // Log to DB
